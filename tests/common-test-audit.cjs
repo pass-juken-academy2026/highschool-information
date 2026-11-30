@@ -51,6 +51,10 @@ for (let i = 0; i < questions.length; i++) {
 }
 for (let i = 0; i < stimuli.length; i++) {
   if (counts.get(i) !== 5) errors.push('Stimulus ' + i + ' should have exactly 5 linked questions, found ' + (counts.get(i) || 0));
+  if (!stimuli[i] || typeof stimuli[i] !== 'object' || Array.isArray(stimuli[i])) {
+    errors.push('Stimulus ' + i + ': expected an object record');
+    continue;
+  }
   if (typeof stimuli[i].text !== 'string' || stimuli[i].text.trim().length < 200) errors.push('Stimulus ' + i + ' is too short; expected at least 200 characters');
 }
 if (Math.max(...answerPositions) - Math.min(...answerPositions) > 1) errors.push('Answer positions are unbalanced: ' + answerPositions.join(','));
