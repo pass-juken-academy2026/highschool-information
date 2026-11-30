@@ -55,7 +55,9 @@ for (let i = 0; i < stimuli.length; i++) {
     errors.push('Stimulus ' + i + ': expected an object record');
     continue;
   }
+  if (typeof stimuli[i].title !== 'string' || !stimuli[i].title.trim()) errors.push('Stimulus ' + i + ': missing title');
   if (typeof stimuli[i].text !== 'string' || stimuli[i].text.trim().length < 200) errors.push('Stimulus ' + i + ' is too short; expected at least 200 characters');
+  else if (/[<>]/.test(stimuli[i].text)) errors.push('Stimulus ' + i + ': text must be plain text, not HTML markup');
 }
 if (Math.max(...answerPositions) - Math.min(...answerPositions) > 1) errors.push('Answer positions are unbalanced: ' + answerPositions.join(','));
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
