@@ -50,7 +50,34 @@ const COMMON_STIMULI=[{"title":"【資料A】学年別アンケートと回答�
 function stopCommonExamTimer(){if(commonExamTimerId){clearInterval(commonExamTimerId);commonExamTimerId=null;}}
 function startCommonExamTimer(){stopCommonExamTimer();commonExamSeconds=3600;let label=$("commonExamTimer");if(!label){label=document.createElement("p");label.id="commonExamTimer";label.style.cssText="margin:8px 0;padding:8px 12px;border:1px solid #94a3b8;border-radius:8px;font-weight:700";$("quiz").insertBefore(label,$("quiz").firstChild);}const tick=()=>{const m=Math.floor(commonExamSeconds/60),s=commonExamSeconds%60;label.textContent="共通テスト型・残り時間 "+m+":"+String(s).padStart(2,"0");if(commonExamSeconds<=0){stopCommonExamTimer();finish();return;}commonExamSeconds--;};tick();commonExamTimerId=setInterval(tick,1000);}
 function start(list=null,review=false){stopCommonExamTimer();const mode=$("mode").value;let source=list||BANK;if(!list&&mode==="basic")source=takeUnseenBasicQuestions(6);if(!list&&mode==="level")source=takeUnseenDifficultyQuestions(Number($("difficulty").value),10);if(!list&&mode==="common")source=takeUnseenInfoPool(COMMON_TEST,10,"hsInformationCommonQuestionQueue");if(!list&&mode==="mock")source=takeUnseenRotating(BANK,20,"hsInformationMockQuestionQueue",q=>BANK.indexOf(q));questions=(!list&&mode==="common")?[...source]:shuffle(source);if(!list&&mode==="mock")questions=questions.slice(0,20);if(!questions.length)questions=[...BANK];idx=0;answers=[];locked=false;reviewOnly=review;$("setup").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");$("pdfExportControls").classList.remove("hidden");render();if(!list&&mode==="common")startCommonExamTimer()}
-function render(){const q=questions[idx];locked=false;$("counter").textContent=(idx+1)+" / "+questions.length;$("scoreLive").textContent="回答済み "+answers.filter(a=>a&&a.selected!==undefined).length+"問";$("bar").style.width=(idx/questions.length*100)+"%";const qel=$("question");let st=$("commonStimulus");if(!st){st=document.createElement("section");st.id="commonStimulus";st.className="panel";qel.parentNode.insertBefore(st,qel);}const cm=$("mode").value==="common";st.style.display=cm?"block":"none";const stimulus=COMMON_STIMULI[q[4]??0]||COMMON_STIMULI[0];st.innerHTML=cm?"<h3>"+stimulus.title+"</h3><p>"+stimulus.text+"</p>"+stimulus.table:"";$("question").textContent=q[0];$("choices").innerHTML="";q[1].forEach((t,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=["A","B","C","D"][i]+"．"+t;b.addEventListener("click",()=>{if(locked)return;answers[idx]={selected:i};[...$("choices").children].forEach(x=>x.classList.remove("selected"));b.classList.add("selected")});$("choices").appendChild(b)});$("feedback").classList.add("hidden");$("feedback").textContent="";$("check").disabled=false;$("next").disabled=true;$("next").textContent=idx===questions.length-1?"結果を見る":"次の問題 →"}
+function renderCommonStimulus(element,stimulus){
+ element.replaceChildren();
+ if(!stimulus)return;
+ const heading=document.createElement("h3");
+ heading.textContent=String(stimulus.title??"");
+ const paragraph=document.createElement("p");
+ paragraph.textContent=String(stimulus.text??"");
+ element.append(heading,paragraph);
+ const parsed=new DOMParser().parseFromString(String(stimulus.table??""),"text/html");
+ const sourceTable=parsed.body.querySelector("table");
+ if(sourceTable){
+  const table=document.createElement("table");
+  sourceTable.querySelectorAll("tr").forEach(sourceRow=>{
+   const row=document.createElement("tr");
+   sourceRow.querySelectorAll("th,td").forEach(sourceCell=>{
+    const cell=document.createElement(sourceCell.tagName.toLowerCase());
+    cell.textContent=sourceCell.textContent||"";
+    row.appendChild(cell);
+   });
+   table.appendChild(row);
+  });
+  element.appendChild(table);
+ }else{
+  const note=parsed.body.textContent.trim();
+  if(note){const supplemental=document.createElement("p");supplemental.textContent=note;element.appendChild(supplemental);}
+ }
+}
+function render(){const q=questions[idx];locked=false;$("counter").textContent=(idx+1)+" / "+questions.length;$("scoreLive").textContent="回答済み "+answers.filter(a=>a&&a.selected!==undefined).length+"問";$("bar").style.width=(idx/questions.length*100)+"%";const qel=$("question");let st=$("commonStimulus");if(!st){st=document.createElement("section");st.id="commonStimulus";st.className="panel";qel.parentNode.insertBefore(st,qel);}const cm=$("mode").value==="common";st.style.display=cm?"block":"none";const stimulus=COMMON_STIMULI[q[4]??0]||COMMON_STIMULI[0];if(cm){renderCommonStimulus(st,stimulus);}else{st.replaceChildren();}$("question").textContent=q[0];$("choices").innerHTML="";q[1].forEach((t,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=["A","B","C","D"][i]+"．"+t;b.addEventListener("click",()=>{if(locked)return;answers[idx]={selected:i};[...$("choices").children].forEach(x=>x.classList.remove("selected"));b.classList.add("selected")});$("choices").appendChild(b)});$("feedback").classList.add("hidden");$("feedback").textContent="";$("check").disabled=false;$("next").disabled=true;$("next").textContent=idx===questions.length-1?"結果を見る":"次の問題 →"}
 $("start").addEventListener("click",()=>start());
 $("check").addEventListener("click",()=>{if(locked)return;if(!answers[idx]||answers[idx].selected===undefined){$("feedback").textContent="選択肢を選んでね。";$("feedback").classList.remove("hidden");return}locked=true;const q=questions[idx],a=answers[idx];a.correct=a.selected===q[2];[...$("choices").children].forEach((b,i)=>{b.disabled=true;if(i===q[2])b.classList.add("correct");if(i===a.selected&&i!==q[2])b.classList.add("wrong")});$("feedback").textContent=(a.correct?"正解！":"不正解。正解は "+["A","B","C","D"][q[2]]+"。")+" "+q[3];$("feedback").classList.remove("hidden");$("check").disabled=true;$("next").disabled=false;$("scoreLive").textContent="現在 "+answers.filter(x=>x&&x.correct).length+"問正解"});
 $("next").addEventListener("click",()=>{if(idx<questions.length-1){idx++;render()}else finish()});
@@ -66,7 +93,7 @@ async function copyPracticeText(kind) {
   }
   const modeNow = $("mode").value;
   const title = document.querySelector("h1")?.textContent || "演習";
-  const toPlainText = html => { const box = document.createElement("div"); box.innerHTML = String(html || ""); return (box.textContent || "").trim(); };
+  const toPlainText = html => (new DOMParser().parseFromString(String(html || ""), "text/html").body.textContent || "").trim();
   let lastStimulus = "";
   const questionText = questions.map((q, i) => {
     let material = "";
