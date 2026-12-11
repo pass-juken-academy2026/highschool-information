@@ -38,6 +38,8 @@ for (let i = 0; i < questions.length; i++) {
   if (!Array.isArray(q[1]) || q[1].length !== 4 || q[1].some(x => typeof x !== 'string' || !x.trim())) errors.push(label + ': expected four non-empty options');
   if (!Number.isInteger(q[2]) || q[2] < 0 || q[2] > 3) errors.push(label + ': invalid answer index');
   else answerPositions[q[2]]++;
+  const statedAnswer = String(q[3] || '').match(/正解は([A-D])/);
+  if (statedAnswer && q[2] !== statedAnswer[1].charCodeAt(0) - 65) errors.push(label + ': explanation answer label does not match answer index');
   if (typeof q[3] !== 'string' || !q[3].trim()) errors.push(label + ': missing explanation');
   if (!Number.isInteger(q[4]) || q[4] < 0 || q[4] >= stimuli.length) errors.push(label + ': invalid stimulus index');
   if (q[4] !== previous) {
