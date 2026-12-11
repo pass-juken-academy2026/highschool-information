@@ -71,7 +71,7 @@ for (const [i, q] of allAdvanced.entries()) {
 if (!counts[1] || !counts[2] || !counts[3]) errors.push('all three difficulty bands must contain questions');
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 const allQuestions = bank.concat(allAdvanced);
-const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\\s+/g, '');
+const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 const prompts = new Set();
 for (const [i, q] of allQuestions.entries()) {
   const label = 'question ' + (i + 1);
@@ -82,5 +82,5 @@ for (const [i, q] of allQuestions.entries()) {
   if (new Set(options).size !== options.length) errors.push(label + ': duplicate options');
 }
 if (allAdvanced.length !== 13) errors.push('Expected 13 advanced questions including the appended group, found ' + allAdvanced.length);
-if (errors.length) { console.error(errors.join('\\n')); process.exit(1); }
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Information I difficulty audit OK: base=' + bank.length + ' (basic ' + counts[1] + ', standard ' + counts[2] + '), advanced total=' + allAdvanced.length + '; stimulus references, answer data, unique prompts and choices valid.');
