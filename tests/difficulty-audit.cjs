@@ -27,6 +27,29 @@ const bank = extractArray('BANK');
 const stimuli = extractArray('COMMON_STIMULI');
 const basicIndices = extractArray('BASIC_DIFFICULTY_INDICES');
 const advanced = extractArray('ADVANCED_INFO_QUESTIONS');
+function extractPushedQuestions() {
+  const at = source.indexOf('ADVANCED_INFO_QUESTIONS.push(');
+  if (at < 0) return [];
+  const open = source.indexOf('(', at);
+  let depth = 0, quote = '', escaped = false;
+  for (let i = open; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === '\\\\') escaped = true;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"') { quote = ch; continue; }
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth === 0) return JSON.parse('[' + source.slice(open + 1, i) + ']');
+    }
+  }
+  throw new Error('Unclosed ADVANCED_INFO_QUESTIONS.push call');
+}
+const allAdvanced = advanced.concat(extractPushedQuestions());
 const errors = [];
 if (!source.includes('BANK.filter(q=>q[5]===level)')) errors.push('difficulty selection must use q[5], not the stimulus index q[4]');
 if (!source.includes('BANK.forEach((q,i)=>q.push(BASIC_DIFFICULTY_INDICES.includes(i)?1:2));')) errors.push('base questions must receive basic/standard labels in q[5]');
@@ -34,17 +57,30 @@ if (!source.includes('ADVANCED_INFO_QUESTIONS.forEach(q=>{q.push(3);BANK.push(q)
 if (!source.includes('ADVANCED_INFO_QUESTIONS.push(')) errors.push('expected the additional advanced-question group');
 if (new Set(basicIndices).size !== basicIndices.length) errors.push('duplicate basic question indices');
 for (const i of basicIndices) if (!Number.isInteger(i) || i < 0 || i >= bank.length) errors.push('invalid basic question index: ' + i);
-const counts = {1: basicIndices.length, 2: bank.length - basicIndices.length, 3: advanced.length};
+const counts = {1: basicIndices.length, 2: bank.length - basicIndices.length, 3: allAdvanced.length};
 for (const [i, q] of bank.entries()) {
   if (!Array.isArray(q) || q.length !== 5) { errors.push('base question ' + i + ': expected five fields before difficulty assignment'); continue; }
   if (!Number.isInteger(q[4]) || q[4] < 0 || q[4] >= stimuli.length) errors.push('base question ' + i + ': invalid stimulus index');
   if (!Array.isArray(q[1]) || q[1].length !== 4 || !Number.isInteger(q[2]) || q[2] < 0 || q[2] > 3 || !String(q[3] || '').trim()) errors.push('base question ' + i + ': invalid options, answer index, or explanation');
 }
-for (const [i, q] of advanced.entries()) {
+for (const [i, q] of allAdvanced.entries()) {
   if (!Array.isArray(q) || q.length !== 5) { errors.push('advanced question ' + i + ': expected five fields before difficulty assignment'); continue; }
   if (!Number.isInteger(q[4]) || q[4] < 0 || q[4] >= stimuli.length) errors.push('advanced question ' + i + ': invalid stimulus index');
   if (!Array.isArray(q[1]) || q[1].length !== 4 || !Number.isInteger(q[2]) || q[2] < 0 || q[2] > 3 || !String(q[3] || '').trim()) errors.push('advanced question ' + i + ': invalid options, answer index, or explanation');
 }
 if (!counts[1] || !counts[2] || !counts[3]) errors.push('all three difficulty bands must contain questions');
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log('Information I difficulty audit OK: base=' + bank.length + ' (basic ' + counts[1] + ', standard ' + counts[2] + '), advanced literal=' + advanced.length + '; stimulus references and answer data valid.');
+const allQuestions = bank.concat(allAdvanced);
+const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\\s+/g, '');
+const prompts = new Set();
+for (const [i, q] of allQuestions.entries()) {
+  const label = 'question ' + (i + 1);
+  const prompt = normalize(q[0]);
+  if (prompts.has(prompt)) errors.push(label + ': duplicate prompt');
+  prompts.add(prompt);
+  const options = q[1].map(normalize);
+  if (new Set(options).size !== options.length) errors.push(label + ': duplicate options');
+}
+if (allAdvanced.length !== 13) errors.push('Expected 13 advanced questions including the appended group, found ' + allAdvanced.length);
+if (errors.length) { console.error(errors.join('\\n')); process.exit(1); }
+console.log('Information I difficulty audit OK: base=' + bank.length + ' (basic ' + counts[1] + ', standard ' + counts[2] + '), advanced total=' + allAdvanced.length + '; stimulus references, answer data, unique prompts and choices valid.');
