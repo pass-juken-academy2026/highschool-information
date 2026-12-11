@@ -82,5 +82,27 @@ for (const [i, q] of allQuestions.entries()) {
   if (new Set(options).size !== options.length) errors.push(label + ': duplicate options');
 }
 if (allAdvanced.length !== 13) errors.push('Expected 13 advanced questions including the appended group, found ' + allAdvanced.length);
+const expectedAdvancedAnswers = [
+  ['学年構成を反映した全校の賛成率', '64.5％'],
+  ['70以上ならcountを1増やし', '6'],
+  ['氏名を削除したうえで', '少人数区分をまとめる'],
+  ['人口規模の違いを考慮', '人口1万人当たり'],
+  ['処理を続ける条件', 'NOT A AND NOT B'],
+  ['合計が入力されたC10', '=C2/$C$10'],
+  ['貸出記録が3件', '生徒IDの異なる値'],
+  ['最大値の初期値を配列の最初', '1回'],
+  ['二重ループ', '10'],
+  ['8ビットの符号なし整数', '00000011₂、桁あふれあり'],
+  ['COUNT(DISTINCT student_id)', 'COUNT(DISTINCT student_id)'],
+  ['18MBのファイル', '6秒'],
+  ['データ[2,3,3,4,8,10,20]', '中央値は4']
+];
+for (const [promptPart, expectedOption] of expectedAdvancedAnswers) {
+  const question = allAdvanced.find(q => String(q[0]).includes(promptPart));
+  if (!question) errors.push('Missing advanced answer-check target: ' + promptPart);
+  else if (normalize(question[1][question[2]]) !== normalize(expectedOption)) {
+    errors.push('Advanced answer mismatch for ' + promptPart + ': expected option containing ' + expectedOption);
+  }
+}
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Information I difficulty audit OK: base=' + bank.length + ' (basic ' + counts[1] + ', standard ' + counts[2] + '), advanced total=' + allAdvanced.length + '; stimulus references, answer data, unique prompts and choices valid.');
