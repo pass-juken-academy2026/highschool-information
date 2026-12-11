@@ -121,6 +121,8 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         if (rel === 'index.html') {
           const appKey = 'pass-academy-pass-juken-academy2026/' + path.basename(root);
           await storagePage.evaluate(key => localStorage.removeItem(key), appKey);
+          const subjectEntry = storagePage.locator('#select-information-subject');
+          if (await subjectEntry.count()) await subjectEntry.click();
           await storagePage.locator('[data-tab="6"]').click();
           let choice = storagePage.locator('[data-mock] .choices button').first();
           for (let attempt = 0; attempt < 5; attempt++) {
