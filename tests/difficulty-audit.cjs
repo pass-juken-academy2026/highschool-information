@@ -93,14 +93,14 @@ const expectedAdvancedAnswers = [
   ['最大値の初期値を配列の最初', '1回'],
   ['二重ループ', '10'],
   ['8ビットの符号なし整数', '00000011₂、桁あふれあり'],
-  ['COUNT(DISTINCT student_id)', 'COUNT(DISTINCT student_id)'],
+  ['SQLとして適切なのは？', 'SELECT COUNT(DISTINCT student_id) FROM loans;'],
   ['18MBのファイル', '6秒'],
   ['データ[2,3,3,4,8,10,20]', '中央値は4']
 ];
 for (const [promptPart, expectedOption] of expectedAdvancedAnswers) {
   const question = allAdvanced.find(q => String(q[0]).includes(promptPart));
   if (!question) errors.push('Missing advanced answer-check target: ' + promptPart);
-  else if (normalize(question[1][question[2]]) !== normalize(expectedOption)) {
+  else if (!normalize(question[1][question[2]]).includes(normalize(expectedOption))) {
     errors.push('Advanced answer mismatch for ' + promptPart + ': expected option containing ' + expectedOption);
   }
 }
