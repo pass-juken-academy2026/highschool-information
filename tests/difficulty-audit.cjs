@@ -104,5 +104,54 @@ for (const [promptPart, expectedOption] of expectedAdvancedAnswers) {
     errors.push('Advanced answer mismatch for ' + promptPart + ': expected option containing ' + expectedOption);
   }
 }
+const expectedBaseAnswers = [
+  ['個人情報の取扱いとして最も適切', '利用目的を明示し'],
+  ['2進数 101₂', '5'],
+  ['アルゴリズムを設計するとき', '処理の順序や条件分岐'],
+  ['セルA1からA5', '=SUM(A1:A5)'],
+  ['利用中のサービスを名乗るメール', '公式アプリやブックマーク'],
+  ['公開鍵暗号方式で', '受信者の公開鍵'],
+  ['回答者の80%', '回答者が全校を代表'],
+  ['変数xが3で', '5'],
+  ['HTTPSを利用する主な利点', '通信を暗号化'],
+  ['比較する数値を棒グラフ', '軸・単位・尺度'],
+  ['x=2から始め', '8'],
+  ['入力値xが0以上', 'if x>=0 then 非負 else 負'],
+  ['極端に大きい値が1つ', '中央値'],
+  ['パスワードが漏えい', '多要素認証'],
+  ['DNSの主な役割', 'ドメイン名とIPアドレス'],
+  ['2つの商品の売上を月ごと', '縦軸の単位・目盛りと期間'],
+  ['2進数 1101₂', '13'],
+  ['A=1、B=0のとき、A AND B', '0'],
+  ['A=0のとき、NOT A', '1'],
+  ['8ビットで表せる', '256'],
+  ['横100画素、縦50画素', '120,000ビット'],
+  ['完全に復元できる圧縮方式', '可逆圧縮'],
+  ['各レコードを一意に識別', '主キー'],
+  ['他人の文章や画像を利用', '出典や利用条件'],
+  ['共通鍵暗号方式の特徴', '暗号化と復号に同じ鍵'],
+  ['パケット交換方式', 'データを小さな単位に分けて'],
+  ['x=0として、i=1,2,3', '6'],
+  ['数値の変化を時間順', '折れ線グラフ'],
+  ['x=4 とする。次に', '7'],
+  ['iを1から3まで', '12'],
+  ['score=75', 'B'],
+  ['2進数 10110₂', '22'],
+  ['セルB2〜B4', '50'],
+  ['A=0、B=1 のとき、A OR B', '1']
+];
+for (const [promptPart, expectedOption] of expectedBaseAnswers) {
+  const question = bank.find(q => String(q[0]).includes(promptPart));
+  if (!question) errors.push('Missing base answer-check target: ' + promptPart);
+  else if (!normalize(question[1][question[2]]).includes(normalize(expectedOption))) {
+    errors.push('Base answer mismatch for ' + promptPart + ': expected option containing ' + expectedOption);
+  }
+}
+const answerPositions = [0, 0, 0, 0];
+for (const q of allQuestions) answerPositions[q[2]]++;
+if (Math.max(...answerPositions) - Math.min(...answerPositions) > 3) {
+  errors.push('Answer positions are too uneven: ' + answerPositions.join('/'));
+}
+if (expectedBaseAnswers.length !== bank.length) errors.push('Base answer regression list does not cover every base question');
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Information I difficulty audit OK: base=' + bank.length + ' (basic ' + counts[1] + ', standard ' + counts[2] + '), advanced total=' + allAdvanced.length + '; stimulus references, answer data, unique prompts and choices valid.');
