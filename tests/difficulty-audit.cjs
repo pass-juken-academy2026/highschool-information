@@ -70,7 +70,9 @@ for (const [i, q] of allAdvanced.entries()) {
 }
 if (!counts[1] || !counts[2] || !counts[3]) errors.push('all three difficulty bands must contain questions');
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-const allQuestions = bank.concat(allAdvanced);
+const commonQuestions = extractArray('COMMON_TEST');
+if (commonQuestions.length !== 25) errors.push('Expected 25 common-test questions, found ' + commonQuestions.length);
+const allQuestions = bank.concat(allAdvanced, commonQuestions);
 const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 const prompts = new Set();
 for (const [i, q] of allQuestions.entries()) {
@@ -154,4 +156,4 @@ if (Math.max(...answerPositions) - Math.min(...answerPositions) > 3) {
 }
 if (expectedBaseAnswers.length !== bank.length) errors.push('Base answer regression list does not cover every base question');
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log('Information I difficulty audit OK: base=' + bank.length + ' (basic ' + counts[1] + ', standard ' + counts[2] + '), advanced total=' + allAdvanced.length + '; stimulus references, answer data, unique prompts and choices valid.');
+console.log('Information I difficulty audit OK: base=' + bank.length + ' (basic ' + counts[1] + ', standard ' + counts[2] + '), advanced=' + allAdvanced.length + ', common=' + commonQuestions.length + '; 72 cross-bank prompts, answer data and choices valid.');
