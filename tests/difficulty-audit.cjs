@@ -72,10 +72,11 @@ if (!counts[1] || !counts[2] || !counts[3]) errors.push('all three difficulty ba
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 const commonQuestions = extractArray('COMMON_TEST');
 if (commonQuestions.length !== 25) errors.push('Expected 25 common-test questions, found ' + commonQuestions.length);
-const allQuestions = bank.concat(allAdvanced, commonQuestions);
+const allQuestions = bank.concat(allAdvanced);
+const allQuestionsForUniqueness = allQuestions.concat(commonQuestions);
 const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 const prompts = new Set();
-for (const [i, q] of allQuestions.entries()) {
+for (const [i, q] of allQuestionsForUniqueness.entries()) {
   const label = 'question ' + (i + 1);
   const prompt = normalize(q[0]);
   if (prompts.has(prompt)) errors.push(label + ': duplicate prompt');
