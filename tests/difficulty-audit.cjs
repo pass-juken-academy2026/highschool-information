@@ -72,7 +72,7 @@ if (!counts[1] || !counts[2] || !counts[3]) errors.push('all three difficulty ba
 // Regression checks for semantic-overlap revisions across the basic and advanced banks.
 const semanticRevisions = [
   [7, '【データの尺度】商品名や通学手段', '質的データ'],
-  [8, '【線形探索】配列[4,9,2,9,5]', '1'],
+  [8, '【プログラムトレース・線形探索】配列[4,9,2,9,5]', '1'],
   [13, '【データ分析】データの散らばりの大きさ', '標準偏差'],
   [22, '【データベース】外部キーを設定する主な目的', '表どうしの関連を保ち'],
   [30, '【二分探索】昇順の配列[2,5,8,12,16,21,30]', '12'],
