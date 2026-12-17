@@ -69,6 +69,41 @@ for (const [i, q] of allAdvanced.entries()) {
   if (!Array.isArray(q[1]) || q[1].length !== 4 || !Number.isInteger(q[2]) || q[2] < 0 || q[2] > 3 || !String(q[3] || '').trim()) errors.push('advanced question ' + i + ': invalid options, answer index, or explanation');
 }
 if (!counts[1] || !counts[2] || !counts[3]) errors.push('all three difficulty bands must contain questions');
+// Regression checks for semantic-overlap revisions across the basic and advanced banks.
+const semanticRevisions = [
+  [7, '【データの尺度】商品名や通学手段', '質的データ'],
+  [8, '【線形探索】配列[4,9,2,9,5]', '1'],
+  [13, '【データ分析】データの散らばりの大きさ', '標準偏差'],
+  [22, '【データベース】外部キーを設定する主な目的', '表どうしの関連を保ち'],
+  [30, '【二分探索】昇順の配列[2,5,8,12,16,21,30]', '12'],
+  [32, '【ビット演算】8ビットのビット列00101100', '01011000']
+];
+for (const [number, prompt, expected] of semanticRevisions) {
+  const question = bank[number - 1];
+  if (!question || !String(question[0]).includes(prompt) ||
+      !String(question[1][question[2]]).includes(expected)) {
+    errors.push('Information base question ' + number + ': semantic-overlap revision missing or incorrect.');
+  }
+}
+const advancedSort = allAdvanced[7];
+if (!advancedSort || !String(advancedSort[0]).includes('単純交換法（バブルソート）') ||
+    advancedSort[2][advancedSort[1]] !== '10回' || !String(advancedSort[3]).includes('4＋3＋2＋1')) {
+  errors.push('Information advanced question 8: sorting comparison-count question or answer is incorrect.');
+}
+const retiredInformationPrompts = [
+  '【データ活用】あるクラスのアンケートで回答者の80%',
+  '【プログラムトレース】scores=[58,72,85,72,91]',
+  '【データ分析】データに極端に大きい値が1つ含まれる場合',
+  '【圧縮】元のデータを完全に復元できる圧縮方式',
+  '【アルゴリズム】iを1から3まで1ずつ増やし',
+  '【2進数・減算】2進数10110₂から1011₂を引いた結果',
+  '【応用・アルゴリズム】配列[3, 8, 5, 8, 2]を左から調べ'
+];
+for (const prompt of retiredInformationPrompts) {
+  if (bank.some(q => String(q[0]).includes(prompt)) || allAdvanced.some(q => String(q[0]).includes(prompt))) {
+    errors.push('Retired repeated-skill prompt remains: ' + prompt);
+  }
+}
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 const commonQuestions = extractArray('COMMON_TEST');
 if (commonQuestions.length !== 25) errors.push('Expected 25 common-test questions, found ' + commonQuestions.length);
