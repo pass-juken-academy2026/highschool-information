@@ -87,7 +87,7 @@ for (const [number, prompt, expected] of semanticRevisions) {
 }
 const advancedSort = allAdvanced[7];
 if (!advancedSort || !String(advancedSort[0]).includes('単純交換法（バブルソート）') ||
-    advancedSort[2][advancedSort[1]] !== '10回' || !String(advancedSort[3]).includes('4＋3＋2＋1')) {
+    advancedSort[1][advancedSort[2]] !== '10回' || !String(advancedSort[3]).includes('4＋3＋2＋1')) {
   errors.push('Information advanced question 8: sorting comparison-count question or answer is incorrect.');
 }
 const retiredInformationPrompts = [
